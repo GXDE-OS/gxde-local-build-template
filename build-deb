@@ -127,7 +127,7 @@ auto_install_deps() {
         sudo apt update
 
         echo "开始安装了，请特别留意是否会卸载掉任何已有GXDE系统包！！"
-        sudo apt install build-essential devscripts debhelper cmake qt5-qmake qt6-qmake
+        sudo apt install build-essential devscripts debhelper cmake qt5-qmake
         echo "恭喜，必要工具链检查通过！"
     fi
 }
