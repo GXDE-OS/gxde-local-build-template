@@ -16,7 +16,8 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 # 注意: 这是一个模板，您需要修改的是auto_install_deps()函数。
-#       该函数下有一行sudo apt install，当前只安装必要的工具链，您需要根据项目实际工具链填写缺失的包。
+#      该函数下有一个exec_clean函数，您需要让其清除deb构建产生的垃圾文件夹
+#      这些文件夹名字因项目名称而异 
 
 # 此脚本用于在调试时生成安装包，便于在调试机器上轻松部署与卸载。
 # 用法: ./build_deb <选项>
@@ -120,15 +121,28 @@ check_toolchains() {
     echo "恭喜，必要工具链检查通过！"
 }
 
-# 如果制定了则安装依赖
+# 如果指定了则安装依赖
 auto_install_deps() {
     if [[ "$NO_ASSERT_DEPS" == true ]]; then
         echo "准备安装构建依赖，请稍候..."
-        sudo apt update
 
-        echo "开始安装了，请特别留意是否会卸载掉任何已有GXDE系统包！！"
-        sudo apt install build-essential devscripts debhelper cmake qt5-qmake
-        echo "恭喜，必要工具链检查通过！"
+        cd "$CUR_SCRIPT_DIR" || exit 1
+
+        # 先装基础工具链
+        sudo apt install -y build-essential devscripts debhelper cmake pkg-config
+
+        # 从Debian controls与rules自动安装
+        if command -v mk-build-deps &> /dev/null; then
+            echo "使用mk-build-deps安装依赖..."
+            sudo mk-build-deps --install --remove \
+                --root-cmd sudo \
+                debian/control
+        else
+            echo "mk-build-deps不可用，尝试 apt-get build-dep..."
+            sudo apt-get build-dep -y .
+        fi
+
+        echo "构建依赖安装完成！"
     fi
 }
 
